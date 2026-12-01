@@ -14,7 +14,11 @@ import {
   deleteApplication,
 } from "../controllers/career.controller.js";
 import { getPrograms, createProgram, updateProgram, deleteProgram } from "../controllers/program.controller.js";
-import { getSiteSettings, updateSiteSettings } from "../controllers/setting.controller.js";
+import {
+  getSiteSettings,
+  updateSiteSettings,
+  uploadFounderPhoto,
+} from "../controllers/setting.controller.js";
 import {
   getAdminUsers,
   createAdminUser,
@@ -62,6 +66,7 @@ router.delete("/admin/programs/:id", authMiddleware, deleteProgram);
 // --- Site Settings ---
 router.get("/settings", getSiteSettings);
 router.put("/admin/settings", authMiddleware, updateSiteSettings);
+router.post("/admin/settings/founder-photo", authMiddleware, upload.single("photo"), uploadFounderPhoto);
 
 // --- Admin Users ---
 router.get("/admin/users", authMiddleware, getAdminUsers);

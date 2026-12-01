@@ -17,6 +17,10 @@ export interface ISiteSetting extends Document {
   heroSubtitle: string;
   announcementBanner?: string;
   maintenanceMode: boolean;
+  founderName: string;
+  founderTitle: string;
+  founderQuote: string;
+  founderPhotoUrl: string;
   socialLinks: {
     linkedin?: string;
     instagram?: string;
@@ -52,6 +56,14 @@ const SiteSettingSchema = new Schema<ISiteSetting>(
     },
     announcementBanner: { type: String, default: "" },
     maintenanceMode: { type: Boolean, default: false },
+    founderName: { type: String, default: "John Charles" },
+    founderTitle: { type: String, default: "Founder and CEO" },
+    founderQuote: {
+      type: String,
+      default:
+        "Building a team where thoughtful ideas, bold creativity, and dependable execution come together to create work that matters.",
+    },
+    founderPhotoUrl: { type: String, default: "/assets/team/john-founder.jpg" },
     socialLinks: {
       linkedin: { type: String, default: "" },
       instagram: { type: String, default: "" },

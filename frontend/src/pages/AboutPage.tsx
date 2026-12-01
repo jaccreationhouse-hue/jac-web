@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/services/api";
+import { resolveMediaUrl } from "@/utils";
 import { Button } from "@/components/ui/Button";
 import { BlurText, FadeInView, TiltSpotlightCard } from "@/components/animations/MotionPrimitives";
 import {
@@ -131,6 +132,13 @@ const PROCESS_STEPS: ProcessStep[] = [
 // ============================================================================
 export function AboutPage() {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>(TEAM_MEMBERS);
+  const [founder, setFounder] = useState({
+    name: "John Charles",
+    title: "Founder and CEO",
+    quote:
+      "Building a team where thoughtful ideas, bold creativity, and dependable execution come together to create work that matters.",
+    photoUrl: "/assets/team/john-founder.jpg",
+  });
 
   useEffect(() => {
     api
@@ -142,7 +150,7 @@ export function AboutPage() {
               id: m._id,
               name: m.fullName,
               role: m.designation,
-              image: m.photoUrl || "/assets/team/mohanraj-lead.png?v=portrait",
+              image: resolveMediaUrl(m.photoUrl) || "/assets/team/mohanraj-lead.png?v=portrait",
             }))
           );
         }
@@ -150,6 +158,23 @@ export function AboutPage() {
       .catch(() => {
         // Fallback to static TEAM_MEMBERS if API is unreachable
       });
+
+    api
+      .get("/settings")
+      .then((res) => {
+        const s = res.data?.settings;
+        if (s) {
+          setFounder({
+            name: s.founderName || "John Charles",
+            title: s.founderTitle || "Founder and CEO",
+            quote:
+              s.founderQuote ||
+              "Building a team where thoughtful ideas, bold creativity, and dependable execution come together to create work that matters.",
+            photoUrl: resolveMediaUrl(s.founderPhotoUrl) || "/assets/team/john-founder.jpg",
+          });
+        }
+      })
+      .catch(() => {});
   }, []);
 
   return (
@@ -532,8 +557,8 @@ export function AboutPage() {
           {/* Left: Edge-to-Edge Full-Bleed Founder Photo */}
           <div className="lg:col-span-7 relative min-h-[380px] sm:min-h-[460px] lg:min-h-[520px] bg-black overflow-hidden group">
             <img
-              src="/assets/team/john-founder.jpg"
-              alt="John Charles, Founder and CEO of JAC MediaLand"
+              src={founder.photoUrl}
+              alt={`${founder.name}, ${founder.title} of JAC MediaLand`}
               className="w-full h-full object-cover object-[center_30%] block transition-transform duration-700 group-hover:scale-[1.02]"
             />
             {/* Gradient overlay to seamlessly merge photo into right panel */}
@@ -560,18 +585,21 @@ export function AboutPage() {
 
               {/* Huge Name in Heading Font */}
               <h3 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-6xl text-black dark:text-white tracking-tight uppercase leading-[0.98] mb-2">
-                JOHN
-                <br />
-                CHARLES
+                {founder.name.split(" ").map((part, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 && <br />}
+                    {part}
+                  </React.Fragment>
+                ))}
               </h3>
 
               <p className="text-xs sm:text-sm font-sans font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-6">
-                Founder and CEO
+                {founder.title}
               </p>
 
               {/* Quote */}
               <p className="italic text-sm sm:text-base font-sans text-zinc-700 dark:text-zinc-300 leading-relaxed mb-6">
-                &ldquo;Building a team where thoughtful ideas, bold creativity, and dependable execution come together to create work that matters.&rdquo;
+                &ldquo;{founder.quote}&rdquo;
               </p>
             </div>
 

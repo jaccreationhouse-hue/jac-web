@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { api } from "@/services/api";
+import { resolveMediaUrl } from "@/utils";
 import { Button, Input, PageHeader, Textarea } from "@/components/ui/UiPrimitives";
-import { Save } from "lucide-react";
+import { Save, Upload } from "lucide-react";
 
 interface SiteSettingsData {
   companyName: string;
@@ -19,6 +20,10 @@ interface SiteSettingsData {
   heroSubtitle: string;
   announcementBanner: string;
   maintenanceMode: boolean;
+  founderName: string;
+  founderTitle: string;
+  founderQuote: string;
+  founderPhotoUrl: string;
   socialLinks: {
     linkedin: string;
     instagram: string;
@@ -31,7 +36,9 @@ export function SettingsPage() {
   const [form, setForm] = useState<SiteSettingsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [savedMsg, setSavedMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -54,6 +61,12 @@ export function SettingsPage() {
           heroSubtitle: s.heroSubtitle || "",
           announcementBanner: s.announcementBanner || "",
           maintenanceMode: Boolean(s.maintenanceMode),
+          founderName: s.founderName || "John Charles",
+          founderTitle: s.founderTitle || "Founder and CEO",
+          founderQuote:
+            s.founderQuote ||
+            "Building a team where thoughtful ideas, bold creativity, and dependable execution come together to create work that matters.",
+          founderPhotoUrl: s.founderPhotoUrl || "/assets/team/john-founder.jpg",
           socialLinks: {
             linkedin: s.socialLinks?.linkedin || "",
             instagram: s.socialLinks?.instagram || "",
@@ -72,16 +85,46 @@ export function SettingsPage() {
     if (!form) return;
     setSaving(true);
     setSavedMsg("");
+    setErrorMsg("");
     try {
       await api.put("/admin/settings", form);
-      setSavedMsg("Site settings saved successfully.");
+      setSavedMsg("Site settings and founder spotlight saved successfully.");
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.error || "Failed to save site settings.");
     } finally {
       setSaving(false);
     }
   };
 
+  const handleFounderPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !form) return;
+    setUploadingPhoto(true);
+    setSavedMsg("");
+    setErrorMsg("");
+    try {
+      const fd = new FormData();
+      fd.append("photo", file);
+      const res = await api.post("/admin/settings/founder-photo", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      if (res.data?.founderPhotoUrl) {
+        setForm({ ...form, founderPhotoUrl: res.data.founderPhotoUrl });
+        setSavedMsg("Founder photo uploaded and updated.");
+      }
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.error || "Failed to upload founder photo.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   if (loading || !form) {
-    return <div className="py-16 text-center text-xs font-mono text-zinc-500">Loading settings...</div>;
+    return (
+      <div className="py-16 text-center text-xs font-mono text-zinc-500">
+        Loading settings...
+      </div>
+    );
   }
 
   return (
@@ -89,7 +132,7 @@ export function SettingsPage() {
       <PageHeader
         badge="Global Configuration"
         title="Site Settings & Page Content"
-        subtitle="Manage company details, contact channels, home hero copy, and social links."
+        subtitle="Manage founder spotlight, company details, contact channels, home hero copy, and social links."
       />
 
       {savedMsg && (
@@ -98,7 +141,73 @@ export function SettingsPage() {
         </div>
       )}
 
+      {errorMsg && (
+        <div className="p-3 rounded bg-red-950/50 border border-red-900 text-xs font-mono text-red-200">
+          {errorMsg}
+        </div>
+      )}
+
       <form onSubmit={handleSave} className="space-y-8">
+        {/* Founder Spotlight Section */}
+        <div className="bg-[#09090b] border border-zinc-800 rounded-xl p-6 space-y-5">
+          <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-400">
+            Founder Spotlight (About Us Page)
+          </h2>
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div className="w-32 h-32 rounded-xl overflow-hidden border border-zinc-800 bg-black shrink-0">
+              <img
+                src={resolveMediaUrl(form.founderPhotoUrl)}
+                alt={form.founderName}
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div className="space-y-3 flex-1 w-full">
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                  Upload New Founder Photo
+                </label>
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-zinc-900 border border-zinc-700 hover:border-white text-xs font-mono text-white cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingPhoto ? "Uploading..." : "Choose Photo"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFounderPhotoUpload}
+                    disabled={uploadingPhoto}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+              <Input
+                label="Or Founder Photo URL"
+                value={form.founderPhotoUrl}
+                onChange={(e) => setForm({ ...form, founderPhotoUrl: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Founder Name"
+              value={form.founderName}
+              onChange={(e) => setForm({ ...form, founderName: e.target.value })}
+            />
+            <Input
+              label="Founder Title"
+              value={form.founderTitle}
+              onChange={(e) => setForm({ ...form, founderTitle: e.target.value })}
+            />
+          </div>
+          <Textarea
+            label="Founder Quote"
+            rows={2}
+            value={form.founderQuote}
+            onChange={(e) => setForm({ ...form, founderQuote: e.target.value })}
+          />
+        </div>
+
         <div className="bg-[#09090b] border border-zinc-800 rounded-xl p-6 space-y-4">
           <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-400">
             Company & Contact Information

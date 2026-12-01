@@ -12,3 +12,17 @@ export function formatDate(date: Date | string): string {
     day: "numeric",
   });
 }
+
+export function resolveMediaUrl(url?: string): string {
+  if (!url) return "";
+  if (url.startsWith("/api/")) {
+    const apiBase =
+      import.meta.env.VITE_API_URL ||
+      (import.meta.env.PROD ? "https://jac-web-back.onrender.com/api" : "/api");
+    if (apiBase.startsWith("http")) {
+      const origin = apiBase.replace(/\/api\/?$/, "");
+      return `${origin}${url}`;
+    }
+  }
+  return url;
+}
