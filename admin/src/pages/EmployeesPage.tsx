@@ -24,11 +24,13 @@ interface EmployeeItem {
 }
 
 const DEPARTMENTS = [
+  "Executive / Leadership",
   "Human Resources",
   "Engineering",
   "Design",
   "Mobile Engineering",
   "Cloud & Infrastructure",
+  "Business Development",
   "Marketing",
   "Media",
   "Operations",
@@ -36,6 +38,7 @@ const DEPARTMENTS = [
 ];
 
 const DESIGNATIONS = [
+  "CEO",
   "HR Manager",
   "HR Executive",
   "Team Lead",
@@ -48,9 +51,11 @@ const DESIGNATIONS = [
   "DevOps & Cloud Engineer",
   "UI/UX Designer",
   "Brand & Visual Designer",
+  "BDE",
   "Digital Marketing Specialist",
   "SEO Specialist",
   "Social Media Management",
+  "Videographer",
   "Video Editing",
   "Multimedia",
   "Intern / Trainee",

@@ -4,6 +4,7 @@ import { cloudinary } from "../config/cloudinary.js";
 import { uploadImageWithFallback } from "../utils/uploadImage.js";
 
 const DESIGNATION_ORDER = [
+  "ceo",
   "hr manager",
   "hr executive",
   "team lead",
@@ -16,9 +17,11 @@ const DESIGNATION_ORDER = [
   "devops & cloud engineer",
   "ui/ux designer",
   "brand & visual designer",
+  "bde",
   "digital marketing specialist",
   "seo specialist",
   "social media management",
+  "videographer",
   "video editing",
   "multimedia",
   "intern / trainee",
@@ -29,13 +32,15 @@ function getRolePriority(designation?: string): number {
   const exactIdx = DESIGNATION_ORDER.indexOf(d);
   if (exactIdx !== -1) return exactIdx;
 
-  if (d.includes("hr") || d.includes("human resource")) return 0;
-  if (d.includes("lead") || d.includes("manager")) return 2;
-  if (d.includes("developer") || d.includes("engineer")) return 7;
-  if (d.includes("designer") || d.includes("ui/ux")) return 10;
-  if (d.includes("marketing") || d.includes("seo") || d.includes("social")) return 12;
-  if (d.includes("video") || d.includes("multimedia")) return 15;
-  if (d.includes("intern") || d.includes("trainee")) return 17;
+  if (d.includes("ceo") || d.includes("founder") || d.includes("director")) return 0;
+  if (d.includes("hr") || d.includes("human resource")) return 1;
+  if (d.includes("lead") || d.includes("manager")) return 3;
+  if (d.includes("developer") || d.includes("engineer")) return 8;
+  if (d.includes("designer") || d.includes("ui/ux")) return 11;
+  if (d.includes("bde") || d.includes("business development")) return 13;
+  if (d.includes("marketing") || d.includes("seo") || d.includes("social")) return 14;
+  if (d.includes("videographer") || d.includes("video") || d.includes("multimedia")) return 17;
+  if (d.includes("intern") || d.includes("trainee")) return 20;
   return 99;
 }
 
