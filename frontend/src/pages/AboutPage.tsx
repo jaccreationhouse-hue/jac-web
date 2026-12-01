@@ -554,15 +554,15 @@ export function AboutPage() {
 
         {/* Founder Spotlight Card — Balanced Compact Height */}
         <div className="mb-20 rounded-[28px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-black shadow-xl dark:shadow-none overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          {/* Left: Edge-to-Edge Full-Bleed Founder Photo */}
-          <div className="lg:col-span-6 relative h-[360px] sm:h-[420px] lg:h-[460px] bg-black overflow-hidden group">
+          {/* Left: Full Founder Portrait (no crop, seamless black studio background) */}
+          <div className="lg:col-span-5 relative h-[380px] sm:h-[420px] lg:h-[460px] bg-black overflow-hidden group flex items-end justify-center">
             <img
               src={founder.photoUrl}
               alt={`${founder.name}, ${founder.title} of JAC MediaLand`}
-              className="w-full h-full object-cover object-top block transition-transform duration-700 group-hover:scale-[1.02]"
+              className="w-full h-full object-contain object-bottom block transition-transform duration-700 group-hover:scale-[1.02]"
             />
             {/* Gradient overlay to seamlessly merge photo into right panel */}
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-black/40 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-black/30 pointer-events-none" />
 
             <span className="absolute bottom-5 left-5 text-[9px] font-mono font-bold tracking-[0.15em] uppercase text-white bg-black/80 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full z-10">
               FOUNDER SPOTLIGHT
@@ -570,7 +570,7 @@ export function AboutPage() {
           </div>
 
           {/* Right: Founder Details & Quote */}
-          <div className="lg:col-span-6 bg-gradient-to-br from-[#f8f9fa] to-[#f1f3f5] dark:from-zinc-950 dark:to-black p-8 sm:p-10 lg:p-12 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-zinc-200 dark:border-zinc-800">
+          <div className="lg:col-span-7 bg-gradient-to-br from-[#f8f9fa] to-[#f1f3f5] dark:from-zinc-950 dark:to-black p-8 sm:p-10 lg:p-12 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-zinc-200 dark:border-zinc-800">
             <div>
               {/* Founder & CEO Pill */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white/90 dark:bg-zinc-900/90 text-[10.5px] font-mono font-bold tracking-wider uppercase text-black dark:text-white shadow-sm w-fit mb-6">
